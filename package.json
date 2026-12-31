@@ -1,5 +1,5 @@
 {
-  "name": "@dipropaul/agent_trace",
+  "name": "@dipropaul/agenttrace",
   "version": "1.2.0",
   "repository": { "type": "git", "url": "git+https://github.com/DIP-RO/agent_trace.git" },
   "bugs": "https://github.com/DIP-RO/agent_trace/issues",

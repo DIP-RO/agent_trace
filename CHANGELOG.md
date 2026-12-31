@@ -2,12 +2,11 @@
 
 ## 1.2.0
 
-The npm package name is `@dipropaul/agent_trace`. The original unscoped GitHub
-archive was not published to npm. Use the scoped archive for new installations.
+This is an update to `@dipropaul/agenttrace`. No package or import changes are required.
 
 - Resume saved version 1 traces with preserved decision IDs and timestamps.
 - Filter by agent and inclusive confidence cutoff; count roots, merges and leaves.
-- Keep the 1.1 API and TypeScript declarations. See [migration](README.md#migrating-from-dipropaulagenttrace-11).
+- Keep the 1.1 API and extend the TypeScript declarations. See [upgrading](README.md#upgrading-from-11).
 
 ## Design and verification
 

@@ -1,13 +1,13 @@
-# @dipropaul/agent_trace
+# @dipropaul/agenttrace
 
 Trace a decision back through the agents that influenced it. AgentTrace records the reasons you supply, not hidden model reasoning. No dependencies, network calls, or model credentials. Node.js 18+, CommonJS and ESM, with TypeScript declarations.
 
 ```sh
-npm install @dipropaul/agent_trace
+npm i @dipropaul/agenttrace
 ```
 
 ```js
-import { AgentTrace } from '@dipropaul/agent_trace';
+import { AgentTrace } from '@dipropaul/agenttrace';
 
 const trace = new AgentTrace({ traceId: 'order-42' });
 const stock = trace.record({
@@ -52,12 +52,12 @@ resumed.record({ agent: 'Dispatch', choice: 'Book courier',
 - `find({ agent, maxConfidence }?)` returns detached decisions in insertion order. Filters combine with AND. Agent names match stored text exactly. The inclusive 0–1 cutoff excludes decisions without a score. Omit both filters to list all decisions.
 - `summary()` counts decisions, distinct stored agent names, roots (no parents), merges (multiple parents) and leaves (no children). A standalone decision is both a root and a leaf.
 
-## Migrating from @dipropaul/agenttrace 1.1
+## Upgrading from 1.1
 
-Install the new package as above and change the import path. For CommonJS use
-`const { AgentTrace } = require('@dipropaul/agent_trace');`. The class and previous methods
-are unchanged. Existing version 1 snapshots work without conversion. After
-updating imports, remove the old dependency with `npm uninstall @dipropaul/agenttrace`.
+Keep your existing imports. For CommonJS use
+`const { AgentTrace } = require('@dipropaul/agenttrace');`.
+Version 1.2 adds snapshot restoration, filtering and summaries without changing
+the 1.1 API. Existing version 1 snapshots work without conversion.
 
 ## Working with traces
 
