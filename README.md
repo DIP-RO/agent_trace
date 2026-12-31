@@ -1,13 +1,13 @@
-# agent_trace
+# @dipropaul/agent_trace
 
 Trace a decision back through the agents that influenced it. AgentTrace records the reasons you supply, not hidden model reasoning. No dependencies, network calls, or model credentials. Node.js 18+, CommonJS and ESM, with TypeScript declarations.
 
 ```sh
-npm install agent_trace
+npm install @dipropaul/agent_trace
 ```
 
 ```js
-import { AgentTrace } from 'agent_trace';
+import { AgentTrace } from '@dipropaul/agent_trace';
 
 const trace = new AgentTrace({ traceId: 'order-42' });
 const stock = trace.record({
@@ -55,7 +55,7 @@ resumed.record({ agent: 'Dispatch', choice: 'Book courier',
 ## Migrating from @dipropaul/agenttrace 1.1
 
 Install the new package as above and change the import path. For CommonJS use
-`const { AgentTrace } = require('agent_trace');`. The class and previous methods
+`const { AgentTrace } = require('@dipropaul/agent_trace');`. The class and previous methods
 are unchanged. Existing version 1 snapshots work without conversion. After
 updating imports, remove the old dependency with `npm uninstall @dipropaul/agenttrace`.
 
