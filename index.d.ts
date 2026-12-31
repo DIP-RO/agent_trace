@@ -19,7 +19,20 @@ export interface TraceSnapshot {
   traceId: string;
   decisions: Decision[];
 }
+export interface AgentStats {
+  agent: string;
+  decisions: number;
+  scored: number;
+  averageConfidence: number | null;
+}
 export class AgentTrace {
+  parents(id: string): Decision[];
+  siblings(id: string): Decision[];
+  commonAncestors(left: string, right: string): Decision[];
+  depth(id: string): number;
+  levels(): Decision[][];
+  search(text: string): Decision[];
+  agentStats(): AgentStats[];
   static fromJSON(snapshot: unknown, options?: { redact?: (text: string) => string }): AgentTrace;
   find(filter?: { agent?: string; maxConfidence?: number }): Decision[];
   summary(): { decisions: number; agents: number; roots: number; merges: number; leaves: number };
@@ -27,6 +40,16 @@ export class AgentTrace {
   readonly traceId: string;
   readonly size: number;
   record(input: DecisionInput): string;
+  agent(name: string): (input: Omit<DecisionInput, 'agent'>) => string;
+  follow(parent: string, input: Omit<DecisionInput, 'parents'>): string;
+  recordMany(inputs: readonly DecisionInput[]): string[];
+  run<T>(input: DecisionInput, task: (id: string) => T): Promise<{ id: string; result: Awaited<T> }>;
+  roots(): Decision[];
+  leaves(): Decision[];
+  children(id: string): Decision[];
+  latest(agent?: string): Decision | undefined;
+  path(from: string, to: string): Decision[];
+  snapshot(id: string): TraceSnapshot;
   get(id: string): Decision | undefined;
   descendants(id: string): Decision[];
   lineage(id: string): Decision[];

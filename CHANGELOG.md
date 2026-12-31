@@ -1,5 +1,18 @@
 # Release notes
 
+## 1.3.0
+
+- Inspect direct parents, siblings, common ancestors, dependency depth and levels.
+- Search redacted decision text and summarize confidence by agent.
+- Separate decision validation, graph queries and rendering behind the existing API.
+
+- Reuse agent names, link follow-up decisions, validate batches before insertion,
+  and pass decision IDs into synchronous or asynchronous work.
+- Inspect roots, leaves, immediate children, latest decisions and shortest paths.
+- Export a single branch with all required ancestors for a handoff.
+- See [workflow helpers](README.md#workflow-helpers-13) for all ten methods.
+  No new dependencies or snapshot format changes.
+
 ## 1.2.0
 
 This is an update to `@dipropaul/agenttrace`. No package or import changes are required.

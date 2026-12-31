@@ -1,7 +1,74 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { AgentTrace } = require('.');
+const { AgentTrace } = require('..');
 const input = { agent: 'review', choice: 'hold', reason: 'missing data' };
+
+test('bound recorders, follow and latest respect redaction and insertion order', () => {
+  const t = new AgentTrace({ redact: value => value.toUpperCase() });
+  assert.equal(t.latest(), undefined);
+  const plan = t.agent('plan');
+  const id = plan({ choice: 'verify', reason: 'policy' });
+  const child = t.follow(id, input);
+  assert.equal(t.latest('PLAN').id, id);
+  assert.equal(t.latest().id, child);
+  assert.equal(t.latest('plan'), undefined);
+  assert.deepEqual(t.get(child).parents, [id]);
+  assert.throws(() => t.follow('missing', input), RangeError);
+  assert.throws(() => t.agent(' '), TypeError);
+});
+
+test('batch fails without partial writes, including redactor failures', () => {
+  const t = new AgentTrace({ redact: value => {
+    if (value === 'secret') throw new Error('blocked');
+    return value;
+  } });
+  const root = t.record(input);
+  assert.throws(() => t.recordMany([input, { ...input, reason: 'secret' }]), /blocked/);
+  assert.throws(() => t.recordMany([input, { ...input, confidence: 2 }]), RangeError);
+  assert.equal(t.size, 1);
+  assert.deepEqual(t.recordMany([]), []);
+  const ids = t.recordMany([input, { ...input, parents: [root] }]);
+  assert.deepEqual(t.find().map(e => e.id), [root, ...ids]);
+});
+
+test('run passes a stable parent across async boundaries and preserves errors', async () => {
+  const t = new AgentTrace();
+  const { id, result } = await t.run(input, async parent => {
+    await Promise.resolve();
+    return t.follow(parent, input);
+  });
+  assert.deepEqual(t.get(result).parents, [id]);
+  const failure = new Error('private detail');
+  await assert.rejects(t.run(input, () => { throw failure; }), e => e === failure);
+  await assert.rejects(t.run(input, null), TypeError);
+  assert.equal(t.size, 3);
+  assert.ok(!JSON.stringify(t).includes(failure.message));
+});
+
+test('branch queries distinguish direct links, shortest paths and full ancestry', () => {
+  const t = new AgentTrace();
+  const ids = events => events.map(e => e.id);
+  const [root, separate] = t.recordMany([input, input]);
+  const a = t.follow(root, input);
+  const b = t.follow(a, input);
+  const end = t.record({ ...input, parents: [b, root] });
+  assert.deepEqual(ids(t.roots()), [root, separate]);
+  assert.deepEqual(ids(t.leaves()), [separate, end]);
+  assert.deepEqual(ids(t.children(root)), [a, end]);
+  assert.deepEqual(ids(t.path(root, end)), [root, end]);
+  assert.deepEqual(ids(t.path(a, end)), [a, b, end]);
+  assert.deepEqual(ids(t.path(a, a)), [a]);
+  assert.deepEqual(t.path(end, root), []);
+  assert.deepEqual(t.path(separate, end), []);
+  const branch = AgentTrace.fromJSON(t.snapshot(end));
+  assert.deepEqual(branch.find(), t.lineage(end));
+  assert.equal(branch.traceId, t.traceId);
+  t.children(root)[0].parents.pop();
+  assert.deepEqual(t.get(a).parents, [root]);
+  assert.throws(() => t.children('missing'), RangeError);
+  assert.throws(() => t.path(root, 'missing'), RangeError);
+  assert.throws(() => t.snapshot('missing'), RangeError);
+});
 
 test('restore preserves identity, isolation, continued recording and redaction', () => {
   const t = new AgentTrace();

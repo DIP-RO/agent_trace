@@ -33,9 +33,78 @@ console.log(trace.explain(route));
   Alternative: Standard shipping
 ```
 
+## Workflow helpers (1.3)
+
+This standalone ESM example records two parallel checks and passes their IDs
+to a dispatcher. No global “current agent” is needed.
+
+```js
+import { AgentTrace } from '@dipropaul/agenttrace';
+
+const trace = new AgentTrace();
+const plan = trace.agent('Planner');
+const start = plan({ choice: 'Check order', reason: 'New order received' });
+const checks = trace.recordMany([
+  { agent: 'Stock', choice: 'Reserve', reason: 'In stock', parents: [start] },
+  { agent: 'Billing', choice: 'Approve', reason: 'Paid', parents: [start] }
+]);
+const { id, result } = await trace.run({
+  agent: 'Dispatch', choice: 'Ship', reason: 'Both checks passed', parents: checks
+}, async parent => {
+  // Replace this example with your carrier call.
+  return trace.follow(parent, { agent: 'Courier', choice: 'Collect', reason: 'Booked' });
+});
+console.log(trace.path(id, result).map(d => d.agent)); // ['Dispatch', 'Courier']
+const handoff = AgentTrace.fromJSON(trace.snapshot(result));
+console.log(handoff.latest('Courier').choice); // Collect
+```
+
+| Helper | Behavior |
+| --- | --- |
+| `agent(name)` | Returns a reusable record function. Supply everything except the agent name. |
+| `follow(parent, input)` | Records a decision with one parent and returns its ID. Use `record` for merges. |
+| `recordMany(inputs)` | Returns IDs in input order. All entries must pass validation and redaction before any are inserted. Parents must already exist. |
+| `run(input, task)` | Records the decision before calling `task(id)`. Resolves to `{ id, result }`. On failure the decision remains and the original error propagates. Neither results nor errors are automatically stored. |
+| `roots()` | Lists decisions with no parents. |
+| `leaves()` | Lists decisions with no children, including isolated decisions. |
+| `children(id)` | Lists direct children only, unlike `descendants`. |
+| `latest(agent?)` | Returns the last inserted decision overall or for an exact stored agent name, or `undefined`. |
+| `path(from, to)` | Returns one shortest directed route including both endpoints, or an empty array if disconnected. Ties follow parent order searching backward. |
+| `snapshot(id)` | Exports just the decision and all its ancestors as a restorable version 1 snapshot, retaining the trace ID. |
+
+Queries return detached copies. Lists use insertion order except for paths,
+which use traversal order. Unknown IDs in these helpers throw a RangeError.
+For a handoff, use a snapshot rather than a path: a path may omit a merge parent.
+
+## Inspect a workflow
+
+Using the planner and dispatch example above:
+
+```js
+console.log(trace.parents(id).map(d => d.agent)); // ['Stock', 'Billing']
+console.log(trace.siblings(checks[0]).map(d => d.agent)); // ['Billing']
+console.log(trace.commonAncestors(...checks).map(d => d.agent)); // ['Planner']
+console.log(trace.depth(result)); // 3
+console.log(trace.levels().map(group => group.length)); // [1, 2, 1, 1]
+console.log(trace.search('paid').map(d => d.agent)); // ['Billing']
+console.log(trace.agentStats()[0]);
+// { agent: 'Planner', decisions: 1, scored: 0, averageConfidence: null }
+```
+
+Direct parents follow the supplied parent order. Siblings share at least one
+direct parent and appear once; unrelated roots are not siblings. Common ancestors
+exclude both requested decisions. Unknown decision IDs throw a RangeError.
+
+Depth counts edges on the **longest** path from any root, starting at zero.
+Levels group decisions by depth in insertion order, not by execution time.
+Search accepts a nonblank, case-insensitive literal substring and checks stored
+agent names, choices, reasons, evidence and alternatives after redaction.
+Agent statistics follow first appearance and average only supplied scores,
+including zero. All returned data is detached from storage.
+
 ## Resume a workflow and review decisions
 
-Continue the example above, or load a saved JSON string from your own storage:
+Continue the first example with Inventory and Routing, or load a saved JSON string from your own storage:
 
 ```js
 const saved = JSON.stringify(trace);
