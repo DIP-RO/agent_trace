@@ -1,0 +1,30 @@
+{
+  "name": "agent_trace",
+  "version": "1.2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/DIP-RO/agent_trace.git" },
+  "bugs": "https://github.com/DIP-RO/agent_trace/issues",
+  "homepage": "https://github.com/DIP-RO/agent_trace#readme",
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "description": "Explainable decision tracing for multi-agent systems",
+  "keywords": [
+    "multi-agent",
+    "observability",
+    "explainability",
+    "ai",
+    "tracing"
+  ],
+  "license": "MIT",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "npm test"
+  }
+}
