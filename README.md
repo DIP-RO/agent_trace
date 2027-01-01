@@ -1,18 +1,23 @@
-# @dipropaul/agenttrace
+# agenttrace
 
 [![Lifetime npm downloads](https://img.shields.io/npm/dt/@dipropaul/agenttrace?label=lifetime%20downloads&color=2e8540)](https://www.npmjs.com/package/@dipropaul/agenttrace)
 [![Daily npm downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.npmjs.org%2Fdownloads%2Fpoint%2Flast-day%2F%40dipropaul%252Fagenttrace&query=%24.downloads&label=daily%20downloads&color=blue)](https://api.npmjs.org/downloads/point/last-day/@dipropaul%2Fagenttrace)
 
-Daily downloads cover the last complete UTC day reported by npm.
+Daily downloads cover the last complete UTC day. Badges may be unavailable until npm reports download data.
 
 Trace a decision back through the agents that influenced it. AgentTrace records the reasons you supply, not hidden model reasoning. No dependencies, network calls, or model credentials. Node.js 18+, CommonJS and ESM, with TypeScript declarations.
 
+## Install
+
+Use npm's alias syntax to import the existing package as `agenttrace`.
+Already using `@dipropaul/agenttrace`? Keep your existing imports and installation.
+
 ```sh
-npm i @dipropaul/agenttrace
+npm i agenttrace@npm:@dipropaul/agenttrace
 ```
 
 ```js
-import { AgentTrace } from '@dipropaul/agenttrace';
+import { AgentTrace } from 'agenttrace';
 
 const trace = new AgentTrace({ traceId: 'order-42' });
 const stock = trace.record({
@@ -65,7 +70,7 @@ This standalone example uses a deterministic rule instead of a live model.
 It changes one decision and reruns only the steps on the way to the target.
 
 ```js
-import { AgentTrace } from '@dipropaul/agenttrace';
+import { AgentTrace } from 'agenttrace';
 
 const trace = new AgentTrace();
 const source = trace.recordRetrieval({
@@ -139,7 +144,7 @@ This standalone ESM example records two parallel checks and passes their IDs
 to a dispatcher. No global “current agent” is needed.
 
 ```js
-import { AgentTrace } from '@dipropaul/agenttrace';
+import { AgentTrace } from 'agenttrace';
 
 const trace = new AgentTrace();
 const plan = trace.agent('Planner');
@@ -224,7 +229,8 @@ resumed.record({ agent: 'Dispatch', choice: 'Book courier',
 ## Upgrading from 1.1
 
 Keep your existing imports. For CommonJS use
-`const { AgentTrace } = require('@dipropaul/agenttrace');`.
+`const { AgentTrace } = require('@dipropaul/agenttrace');` for existing scoped installs
+or `const { AgentTrace } = require('agenttrace');` for the alias above.
 Version 1.2 adds snapshot restoration, filtering and summaries without changing
 the 1.1 API. Existing version 1 snapshots work without conversion.
 
