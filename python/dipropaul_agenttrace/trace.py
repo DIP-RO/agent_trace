@@ -1,6 +1,6 @@
 from copy import deepcopy
 from datetime import datetime, timezone
-from inspect import isawaitable
+from inspect import isawaitable, signature
 from time import perf_counter
 from uuid import uuid4
 
@@ -10,6 +10,42 @@ from .reports import Reports
 
 async def _resolve(value):
     return await value if isawaitable(value) else value
+
+
+class _ReplayContext:
+    def __init__(self, mode="dry-run", effects=None):
+        if mode not in {"dry-run", "recorded", "live"}:
+            raise TypeError("replay mode must be 'dry-run', 'recorded' or 'live'")
+        if effects is not None and not isinstance(effects, dict):
+            raise TypeError("replay effects must be a dictionary")
+        self.mode = mode
+        self.effects = {} if effects is None else effects
+
+    def side_effect(self, name, action=None):
+        name = text(name)
+        if self.mode == "dry-run":
+            raise RuntimeError(f"Replay blocked side effect: {name}; use recorded or live mode")
+        if self.mode == "recorded":
+            if name not in self.effects:
+                raise KeyError(f"Missing recorded effect: {name}")
+            return deepcopy(self.effects[name])
+        if not callable(action):
+            raise TypeError(f"Live effect {name} requires a callable")
+        return action()
+
+    sideEffect = side_effect
+
+
+async def _handler(handler, event, parents, context):
+    try:
+        parameters = signature(handler).parameters.values()
+        accepts_context = any(
+            parameter.kind is parameter.VAR_POSITIONAL for parameter in parameters
+        ) or len(signature(handler).parameters) >= 3
+    except (TypeError, ValueError):
+        accepts_context = False
+    call = handler(event, parents, context) if accepts_context else handler(event, parents)
+    return await _resolve(call)
 
 
 def _timestamp(dt):
@@ -188,6 +224,7 @@ class AgentTrace(Graph, Reports):
             stamp = text(item.get("timestamp"))
             if (
                 not stamp.endswith("Z")
+                # Python 3.10 does not parse the trailing Z form directly.
                 or _timestamp(datetime.fromisoformat(stamp[:-1] + "+00:00")) != stamp
             ):
                 raise ValueError("Invalid UTC timestamp")
@@ -213,7 +250,9 @@ class AgentTrace(Graph, Reports):
         if not callable(handler):
             raise TypeError("Expected replay handler")
         self._one(start)
-        to = options(opts, {}).get("to", to)
+        settings = options(opts, {})
+        to = settings.get("to", to)
+        context = _ReplayContext(settings.get("mode", "dry-run"), settings.get("effects"))
         allowed = None if to is None else self._ancestors([to])
         if allowed is not None and start not in allowed:
             raise ValueError("Unreachable target")
@@ -227,7 +266,7 @@ class AgentTrace(Graph, Reports):
             if key != start and not any(p in visited for p in event["parents"]):
                 continue
             parents = [events[p] for p in event["parents"]]
-            patch = await _resolve(handler(deepcopy(event), deepcopy(parents)))
+            patch = await _handler(handler, deepcopy(event), deepcopy(parents), context)
             visited[key] = None
             if patch is not None:
                 updated = {**event, **self._patch(patch)}
@@ -247,11 +286,11 @@ class AgentTrace(Graph, Reports):
         if recompute is not None and not callable(recompute):
             raise TypeError("Expected recompute function")
 
-        def handler(event, parents):
+        async def handler(event, parents, context):
             if event["id"] == start:
                 return patch
             if recompute is not None:
-                return recompute(event, parents)
+                return await _handler(recompute, event, parents, context)
 
         return await self.replay(start, handler, opts, to=to)
 

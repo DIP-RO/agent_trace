@@ -4,14 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dipropaul-agenttrace"
-version = "1.7.0"
+version = "1.8.0"
 description = "Decision tracing, evidence auditing and selective replay for multi-agent workflows"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "AgentTrace contributors"}]
-keywords = ["ai-agents", "multi-agent", "tracing", "observability", "rag", "selective-replay", "decision-provenance", "langchain", "langgraph", "agent-testing"]
+keywords = ["ai-agents", "multi-agent", "tracing", "observability", "rag", "selective-replay", "decision-provenance", "langchain", "langgraph", "openai", "anthropic", "llamaindex", "crewai", "autogen", "pydantic-ai", "haystack", "dspy", "agent-testing"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",

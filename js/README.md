@@ -133,6 +133,11 @@ console.log(scenario.changes.length); // 2
   initial patch and calls the optional handler only for selected descendants.
   Without a handler, downstream decisions stay unchanged. The library does not
   infer alternate outcomes or automatically rerun model calls.
+- Replay defaults to `mode: 'dry-run'`. A handler receives a third context
+  argument with `context.sideEffect(name, action)`. Dry-run throws before the
+  action runs; `mode: 'recorded'` returns a value from `effects: { name: value }`;
+  `mode: 'live'` explicitly runs the action. This makes email, payment and
+  mutation boundaries opt-in instead of accidental.
 - Both return `{ snapshot, visited, changes }`: a full detached version 1 trace,
   ordered visited IDs and changed `{ before, after }` pairs. Unselected branches
   retain recorded outcomes, even if their inputs changed. Use full downstream

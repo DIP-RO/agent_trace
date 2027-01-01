@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.8.0 - Framework adapters and documentation
+
+- Add dependency-free `wrap`, `wrapModel`, `wrapTool` and `wrapWorkflow` helpers for JavaScript.
+- Add matching Python `wrap`, `wrap_model`, `wrap_tool` and `wrap_workflow` helpers with sync/async support.
+- Expand the root README with Mermaid architecture diagrams, framework coverage, persistence guidance and a repository map.
+- Add a framework cookbook, LinkedIn/PyPI launch post, CI matrix and GitHub contribution templates.
+- Make replay side-effect policy explicit: dry-run by default, recorded effects for deterministic tests, and opt-in live effects.
+
 ## Python 1.7.0
 
 - Save and restore JSON snapshots, fork selected branches, and combine query filters.

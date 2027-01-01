@@ -34,8 +34,34 @@ function applyPatch(event, patch, clean) {
 
 // Work on a detached snapshot. A merge can depend on unchanged parents
 // outside the selected branch; keep those available to each handler.
-async function replay(snapshot, start, handler, clean, { to } = {}) {
+function replayContext({ mode = 'dry-run', effects = {} } = {}) {
+  if (!['dry-run', 'recorded', 'live'].includes(mode)) {
+    throw new TypeError("replay mode must be 'dry-run', 'recorded' or 'live'");
+  }
+  if (!effects || typeof effects !== 'object' || Array.isArray(effects)) {
+    throw new TypeError('replay effects must be an object');
+  }
+  return {
+    mode,
+    sideEffect(name, action) {
+      required(name, 'effect name');
+      if (mode === 'dry-run') {
+        throw new Error(`Replay blocked side effect: ${name}; use recorded or live mode`);
+      }
+      if (mode === 'recorded') {
+        if (!Object.hasOwn(effects, name)) throw new RangeError(`Missing recorded effect: ${name}`);
+        return structuredClone(effects[name]);
+      }
+      if (typeof action !== 'function') throw new TypeError(`Live effect ${name} requires a function`);
+      return action();
+    }
+  };
+}
+
+async function replay(snapshot, start, handler, clean, options = {}) {
   if (typeof handler !== 'function') throw new TypeError('Expected a replay handler');
+  const { to, mode = 'dry-run', effects = {} } = options;
+  const context = replayContext({ mode, effects });
   const byId = new Map(snapshot.decisions.map(event => [event.id, event]));
   if (!byId.has(start)) throw new RangeError('Unknown start decision');
   const allowed = new Set();
@@ -53,7 +79,7 @@ async function replay(snapshot, start, handler, clean, { to } = {}) {
     if (to !== undefined && !allowed.has(event.id)) continue;
     if (event.id !== start && !event.parents.some(id => visited.has(id))) continue;
     const parents = event.parents.map(id => byId.get(id));
-    const patch = await handler(structuredClone(event), structuredClone(parents));
+    const patch = await handler(structuredClone(event), structuredClone(parents), context);
     const updated = applyPatch(event, patch, clean);
     visited.add(event.id);
     if (!isDeepStrictEqual(event, updated)) {

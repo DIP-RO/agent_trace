@@ -27,8 +27,12 @@ export interface AgentStats {
 }
 export type DecisionPatch = Partial<Pick<DecisionInput,
   'choice' | 'reason' | 'confidence' | 'evidence' | 'alternatives'>>;
-export type ReplayHandler = (event: Decision, parents: Decision[]) =>
+export type ReplayHandler = (event: Decision, parents: Decision[], context: ReplayContext) =>
   DecisionPatch | void | PromiseLike<DecisionPatch | void>;
+export interface ReplayContext {
+  mode: 'dry-run' | 'recorded' | 'live';
+  sideEffect<T>(name: string, action?: () => T): T;
+}
 export interface ReplayResult {
   snapshot: TraceSnapshot;
   visited: string[];
@@ -46,6 +50,17 @@ export interface TraceDiff {
   removed: Decision[];
   changed: Array<{ before: Decision; after: Decision }>;
 }
+export interface IntegrationOptions {
+  input: Record<string, unknown> | ((value: unknown, args: unknown[]) => Record<string, unknown>);
+  method?: string;
+  kind?: 'model' | 'tool' | 'workflow' | 'generic';
+  onResult?: (result: { id: string; result: unknown; durationMs: number }) => void;
+}
+export type WrappedCall = (...args: any[]) => any;
+export function wrap(target: AgentTrace, callable: unknown, options: IntegrationOptions): WrappedCall;
+export function wrapModel(target: AgentTrace, model: unknown, options: IntegrationOptions): WrappedCall;
+export function wrapTool(target: AgentTrace, tool: unknown, options: IntegrationOptions): WrappedCall;
+export function wrapWorkflow(target: AgentTrace, workflow: unknown, options: IntegrationOptions): WrappedCall;
 export class AgentTrace {
   sourceImpact(source: string): { direct: Decision[]; indirect: Decision[] };
   withoutEvidence(options?: { inherited?: boolean }): Decision[];
@@ -59,9 +74,9 @@ export class AgentTrace {
   reviewQueue(options?: { threshold?: number; includeUnscored?: boolean }): Decision[];
   bySource(source: string): Decision[];
   toMermaid(id?: string): string;
-  replay(start: string, handler: ReplayHandler, options?: { to?: string }): Promise<ReplayResult>;
+  replay(start: string, handler: ReplayHandler, options?: { to?: string; mode?: ReplayContext['mode']; effects?: Record<string, unknown> }): Promise<ReplayResult>;
   counterfactual(start: string, patch: DecisionPatch, recompute?: ReplayHandler,
-    options?: { to?: string }): Promise<ReplayResult>;
+    options?: { to?: string; mode?: ReplayContext['mode']; effects?: Record<string, unknown> }): Promise<ReplayResult>;
   provenance(id: string): Array<{ decisionId: string; agent: string; source: string }>;
   recordRetrieval(input: Omit<DecisionInput, 'evidence'>, documents: readonly SourceDocument[]): string;
   assertDecision(id: string, expected: Partial<Decision>): Decision;

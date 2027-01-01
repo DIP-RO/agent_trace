@@ -85,3 +85,15 @@ test('invoke forwards config and receiver without persisting prompt or output', 
   assert.equal(t.size, 2);
   assert.doesNotMatch(JSON.stringify(t), /prompt|reply|sensitive/);
 });
+
+test('replay blocks side effects by default and supports recorded effects', async () => {
+  const t = new AgentTrace();
+  const root = t.record(input);
+  await assert.rejects(t.replay(root, (_event, _parents, context) => {
+    context.sideEffect('email', () => { throw new Error('must not send'); });
+  }), /Replay blocked side effect/);
+  const result = await t.replay(root, (_event, _parents, context) => ({
+    reason: context.sideEffect('email')
+  }), { mode: 'recorded', effects: { email: 'recorded response' } });
+  assert.equal(result.changes[0].after.reason, 'recorded response');
+});

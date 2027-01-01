@@ -5,7 +5,7 @@ from pathlib import Path
 from shutil import which
 from types import SimpleNamespace
 
-from dipropaul_agenttrace import AgentTrace
+from dipropaul_agenttrace import AgentTrace, wrap_model, wrap_tool
 
 JS_ROOT = Path(__file__).resolve().parents[2] / "js"
 INPUT = {"agent": "A", "choice": "read", "reason": "policy"}
@@ -84,6 +84,19 @@ class TraceTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.t.counterfactual(self.a, {"parents": []})
 
+    async def test_replay_side_effect_policy(self):
+        async def blocked(event, parents, context):
+            context.side_effect("email", lambda: "sent")
+
+        with self.assertRaises(RuntimeError):
+            await self.t.replay(self.a, blocked)
+        result = await self.t.replay(
+            self.a,
+            lambda event, parents, context: {"reason": context.side_effect("email")},
+            opts={"mode": "recorded", "effects": {"email": "recorded response"}},
+        )
+        self.assertEqual(result["changes"][0]["after"]["reason"], "recorded response")
+
     async def test_redaction(self):
         t = AgentTrace(redact=lambda s: s.replace("secret", "hidden"))
         key = t.record(**{**INPUT, "reason": "secret"})
@@ -101,6 +114,23 @@ class TraceTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.t.parents(result["result"])[0]["id"], result["id"])
         with self.assertRaises(ZeroDivisionError):
             await self.t.run(INPUT, lambda key: 1 / 0)
+
+    async def test_framework_adapters(self):
+        async def ainvoke(self, value):
+            return value.upper()
+
+        model = wrap_model(
+            self.t,
+            type("Model", (), {"ainvoke": ainvoke})(),
+            input=lambda value, args: {"agent": "model", "choice": "invoke", "reason": "test"},
+        )
+        self.assertEqual(await model("hello"), "HELLO")
+        tool = wrap_tool(
+            self.t,
+            lambda value: value + 1,
+            input={"agent": "tool", "choice": "run", "reason": "test"},
+        )
+        self.assertEqual(tool(2), 3)
 
     @unittest.skipUnless(
         which("node") and (JS_ROOT / "index.js").exists(),

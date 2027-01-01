@@ -81,8 +81,8 @@ class AgentTrace {
     if (recompute !== undefined && typeof recompute !== 'function') {
       throw new TypeError('Expected a recompute function');
     }
-    return this.replay(start, (event, parents) =>
-      event.id === start ? patch : recompute?.(event, parents), options);
+    return this.replay(start, (event, parents, context) =>
+      event.id === start ? patch : recompute?.(event, parents, context), options);
   }
 
   provenance(id) {

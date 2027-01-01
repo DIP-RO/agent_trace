@@ -103,8 +103,12 @@ asyncio.run(simulate())
 ```
 
 Replay changes a copy, not the original. Supply your own recomputation logic;
-external side effects of callbacks are not rolled back. Only record reasons you
-intend to store. A synchronous `redact=` function can filter text at ingestion;
+external side effects of callbacks are not rolled back. Replay defaults to a
+dry-run context: a handler's third `context` argument exposes
+`context.side_effect(name, action)`, which raises before running the action.
+Use `opts={"mode": "recorded", "effects": {"email": result}}` to replay saved
+tool results, or `mode: "live"` only when deliberately re-running a side effect.
+Only record reasons you intend to store. A synchronous `redact=` function can filter text at ingestion;
 IDs are not filtered. Redactors are not serialized.
 
 ## API and interoperability
