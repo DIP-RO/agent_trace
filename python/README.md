@@ -1,5 +1,6 @@
 # AgentTrace for Python
 
+[![PyPI version](https://img.shields.io/pypi/v/dipropaul-agenttrace)](https://pypi.org/project/dipropaul-agenttrace/)
 [![Lifetime PyPI downloads](https://img.shields.io/pepy/dt/dipropaul-agenttrace?label=lifetime%20downloads&color=2e8540)](https://pepy.tech/projects/dipropaul-agenttrace) [![Daily PyPI downloads](https://img.shields.io/pypi/dd/dipropaul-agenttrace?label=daily%20downloads&color=blue)](https://pypistats.org/packages/dipropaul-agenttrace)
 
 Native Python 3.10+ decision tracing with no runtime dependencies or Node.js requirement.

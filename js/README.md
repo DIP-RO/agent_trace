@@ -1,5 +1,6 @@
 # agenttrace
 
+[![npm version](https://img.shields.io/npm/v/%40dipropaul%2Fagenttrace)](https://www.npmjs.com/package/@dipropaul/agenttrace)
 [![Lifetime npm downloads](https://img.shields.io/npm/dt/@dipropaul/agenttrace?label=lifetime%20downloads&color=2e8540)](https://www.npmjs.com/package/@dipropaul/agenttrace)
 [![Daily npm downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.npmjs.org%2Fdownloads%2Fpoint%2Flast-day%2F%40dipropaul%252Fagenttrace&query=%24.downloads&label=daily%20downloads&color=blue)](https://api.npmjs.org/downloads/point/last-day/@dipropaul%2Fagenttrace)
 
