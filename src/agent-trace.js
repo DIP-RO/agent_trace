@@ -3,6 +3,7 @@ const { randomUUID } = require('node:crypto');
 const { required, prepare } = require('./model/decision');
 const DecisionGraph = require('./queries/decision-graph');
 const explain = require('./views/explain');
+const mermaid = require('./views/mermaid');
 const replay = require('./replay');
 const assert = require('node:assert/strict');
 const { performance } = require('node:perf_hooks');
@@ -120,6 +121,16 @@ class AgentTrace {
     const event = prepare(this.#events, this.#redact, input, id, timestamp);
     this.#events.set(id, event);
     return id;
+  }
+
+  edges() { return this.#graph.edges(); }
+  handoffs() { return this.#graph.handoffs(); }
+  longestPath(id) { return this.#graph.longestPath(id); }
+  impact(id) { return this.#graph.impact(id); }
+  reviewQueue(options) { return this.#graph.reviewQueue(options); }
+  bySource(source) { return this.#graph.bySource(source); }
+  toMermaid(id) {
+    return mermaid(id === undefined ? this.#events.values() : this.lineage(id));
   }
 
   get(id) { return this.#graph.get(id); }

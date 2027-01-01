@@ -33,6 +33,27 @@ console.log(trace.explain(route));
   Alternative: Standard shipping
 ```
 
+## Debug a workflow (1.5)
+
+Using the inventory and routing decisions above:
+
+```js
+console.log(trace.impact(stock)); // count: 1, agents: ['Routing'], leafIds: [route]
+console.log(trace.bySource('Stock report 17')[0].agent); // Inventory
+console.log(trace.longestPath(route).map(d => d.agent)); // ['Inventory', 'Routing']
+console.log(trace.toMermaid(route)); // paste into a Mermaid code block
+```
+
+| Method | Result |
+| --- | --- |
+| `edges()` | All direct links as `{ from, to }` IDs, in child insertion and parent declaration order. |
+| `handoffs()` | Only links between different stored agent names. |
+| `longestPath(id)` | A root-to-decision path with the most edges, not the longest elapsed time. Ties prefer the first listed parent. |
+| `impact(id)` | Unique downstream decision count, distinct agent names and terminal IDs, excluding the starting decision. This describes dependencies, not guaranteed outcome changes. |
+| `reviewQueue({ threshold, includeUnscored }?)` | Scores at or below the threshold (default 0.5), lowest first. Ties retain insertion order. Set `includeUnscored: true` to append unscored decisions. |
+| `bySource(source)` | Decisions that cite an exact stored evidence string directly. Use `impact` to investigate indirect effects. |
+| `toMermaid(id?)` | Flowchart of the whole graph or one decision and its ancestors. Labels contain stored agent names and choices; review before sharing. |
+
 ## Replay a decision without changing the original (1.4)
 
 This standalone example uses a deterministic rule instead of a live model.

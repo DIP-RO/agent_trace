@@ -39,7 +39,16 @@ export interface SourceDocument {
   metadata?: { source?: string; [key: string]: unknown };
   pageContent?: string;
 }
+export interface DecisionEdge { from: string; to: string }
+export interface ImpactReport { count: number; agents: string[]; leafIds: string[] }
 export class AgentTrace {
+  edges(): DecisionEdge[];
+  handoffs(): DecisionEdge[];
+  longestPath(id: string): Decision[];
+  impact(id: string): ImpactReport;
+  reviewQueue(options?: { threshold?: number; includeUnscored?: boolean }): Decision[];
+  bySource(source: string): Decision[];
+  toMermaid(id?: string): string;
   replay(start: string, handler: ReplayHandler, options?: { to?: string }): Promise<ReplayResult>;
   counterfactual(start: string, patch: DecisionPatch, recompute?: ReplayHandler,
     options?: { to?: string }): Promise<ReplayResult>;

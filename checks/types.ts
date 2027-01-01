@@ -9,6 +9,13 @@ async function check(trace: AgentTrace) {
   const decision: Decision = restored.assertDecision(id, { confidence: 0 });
   const run = await restored.invoke(input, { async invoke(n: number) { return String(n); } }, 1);
   const result: string = run.result;
+  const chart: string = trace.toMermaid(id);
+  const leaves: string[] = trace.impact(id).leafIds;
+  trace.reviewQueue({ threshold: 0.4, includeUnscored: true });
+  trace.bySource('ref');
+  trace.longestPath(id);
+  trace.edges();
+  trace.handoffs();
   // @ts-expect-error Replay must not change links.
   await trace.counterfactual(id, { parents: [] });
   return { decision, result };

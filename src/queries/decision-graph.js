@@ -15,6 +15,62 @@ class DecisionGraph {
     return event;
   }
 
+  edges() {
+    const edges = [];
+    for (const event of this.#events.values()) {
+      for (const from of event.parents) edges.push({ from, to: event.id });
+    }
+    return edges;
+  }
+
+  handoffs() {
+    return this.edges().filter(({ from, to }) =>
+      this.#events.get(from).agent !== this.#events.get(to).agent);
+  }
+
+  longestPath(id) {
+    let event = this.#decision(id);
+    const depths = this.#depths(id);
+    const path = [event];
+    while (event.parents.length) {
+      const parent = event.parents.reduce((best, key) =>
+        depths.get(key) > depths.get(best) ? key : best);
+      event = this.#events.get(parent);
+      path.push(event);
+    }
+    return structuredClone(path.reverse());
+  }
+
+  impact(id) {
+    this.#decision(id);
+    const reached = new Set([id]);
+    const leaves = new Set();
+    const agents = new Set();
+    for (const event of this.#events.values()) {
+      if (!event.parents.some(parent => reached.has(parent))) continue;
+      reached.add(event.id);
+      agents.add(event.agent);
+      for (const parent of event.parents) leaves.delete(parent);
+      leaves.add(event.id);
+    }
+    return { count: reached.size - 1, agents: [...agents], leafIds: [...leaves] };
+  }
+
+  reviewQueue({ threshold = 0.5, includeUnscored = false } = {}) {
+    if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+      throw new RangeError('threshold must be between 0 and 1');
+    }
+    if (typeof includeUnscored !== 'boolean') throw new TypeError('Expected boolean includeUnscored');
+    const events = [...this.#events.values()].filter(event =>
+      event.confidence === undefined ? includeUnscored : event.confidence <= threshold);
+    return structuredClone(events.sort((a, b) => (a.confidence ?? 2) - (b.confidence ?? 2)));
+  }
+
+  bySource(source) {
+    required(source, 'source');
+    return structuredClone([...this.#events.values()].filter(event => event.evidence.includes(source)));
+  }
+
   parents(id) {
     return structuredClone(this.#decision(id).parents.map(key => this.#events.get(key)));
   }

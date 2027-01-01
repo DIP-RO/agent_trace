@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.5.0
+
+- Inspect direct links, cross-agent handoffs, longest dependency paths and downstream impact.
+- Prioritize low-confidence decisions and locate direct evidence citations.
+- Export a workflow or one decision's lineage as a Mermaid flowchart.
+- No runtime dependencies or snapshot format changes.
+
 ## 1.4.0
 
 - Selectively replay a branch or all paths to a target. Compare counterfactual
