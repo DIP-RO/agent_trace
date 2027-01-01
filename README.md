@@ -1,15 +1,21 @@
 # agenttrace
 
-[![Lifetime npm downloads](https://img.shields.io/npm/dt/@dipropaul/agenttrace?label=lifetime%20downloads&color=2e8540)](https://www.npmjs.com/package/@dipropaul/agenttrace)
-[![Daily npm downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.npmjs.org%2Fdownloads%2Fpoint%2Flast-day%2F%40dipropaul%252Fagenttrace&query=%24.downloads&label=daily%20downloads&color=blue)](https://api.npmjs.org/downloads/point/last-day/@dipropaul%2Fagenttrace)
+**[npm](https://www.npmjs.com/package/@dipropaul/agenttrace)** [![Lifetime npm downloads](https://img.shields.io/npm/dt/@dipropaul/agenttrace?label=lifetime%20downloads&color=2e8540)](https://www.npmjs.com/package/@dipropaul/agenttrace) [![Daily npm downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.npmjs.org%2Fdownloads%2Fpoint%2Flast-day%2F%40dipropaul%252Fagenttrace&query=%24.downloads&label=daily%20downloads&color=blue)](https://api.npmjs.org/downloads/point/last-day/@dipropaul%2Fagenttrace)
 
-Daily downloads cover the last complete UTC day. Badges may be unavailable until npm reports download data.
+**[PyPI](https://pypi.org/project/dipropaul-agenttrace/)** [![Lifetime PyPI downloads](https://img.shields.io/pepy/dt/dipropaul-agenttrace?label=lifetime%20downloads&color=2e8540)](https://pepy.tech/projects/dipropaul-agenttrace) [![Daily PyPI downloads](https://img.shields.io/pypi/dd/dipropaul-agenttrace?label=daily%20downloads&color=blue)](https://pypistats.org/packages/dipropaul-agenttrace)
+
+Daily counts reflect the latest day each provider reports. New packages may show “not found” until download data is available.
 
 Trace a decision back through the agents that influenced it. AgentTrace records the reasons you supply, not hidden model reasoning. No dependencies, network calls, or model credentials. Node.js 18+, CommonJS and ESM, with TypeScript declarations.
 
 ## Install
 
 **Python 3.10+:** [Python installation and examples](https://github.com/DIP-RO/agent_trace/tree/main/python).
+
+```sh
+pip install dipropaul-agenttrace
+```
+
 The Python and Node.js libraries share the same version 1 JSON snapshot format.
 
 **Node.js:**

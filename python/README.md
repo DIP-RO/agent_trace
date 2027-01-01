@@ -1,15 +1,17 @@
 # AgentTrace for Python
 
+[![Lifetime PyPI downloads](https://img.shields.io/pepy/dt/dipropaul-agenttrace?label=lifetime%20downloads&color=2e8540)](https://pepy.tech/projects/dipropaul-agenttrace) [![Daily PyPI downloads](https://img.shields.io/pypi/dd/dipropaul-agenttrace?label=daily%20downloads&color=blue)](https://pypistats.org/packages/dipropaul-agenttrace)
+
 Native Python 3.10+ decision tracing with no runtime dependencies or Node.js requirement.
 This is the Python companion to [@dipropaul/agenttrace](https://www.npmjs.com/package/@dipropaul/agenttrace).
 The unrelated PyPI project named `agenttrace` is not this library.
 
 ## Install
 
-From the [GitHub release](https://github.com/DIP-RO/agent_trace/releases/tag/python-v1.6.0):
+From [PyPI](https://pypi.org/project/dipropaul-agenttrace/):
 
 ```sh
-python -m pip install https://github.com/DIP-RO/agent_trace/releases/download/python-v1.6.0/dipropaul_agenttrace-1.6.0-py3-none-any.whl
+pip install dipropaul-agenttrace
 ```
 
 The distribution name for PyPI is `dipropaul-agenttrace`. From a local clone use
