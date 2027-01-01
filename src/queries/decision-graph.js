@@ -15,6 +15,59 @@ class DecisionGraph {
     return event;
   }
 
+  sourceImpact(source) {
+    required(source, 'source');
+    const direct = [];
+    const indirect = [];
+    const reached = new Set();
+    for (const event of this.#events.values()) {
+      if (event.evidence.includes(source)) direct.push(event);
+      else if (event.parents.some(id => reached.has(id))) indirect.push(event);
+      else continue;
+      reached.add(event.id);
+    }
+    return structuredClone({ direct, indirect });
+  }
+
+  withoutEvidence({ inherited = false } = {}) {
+    if (typeof inherited !== 'boolean') throw new TypeError('Expected boolean inherited');
+    const supported = new Set();
+    const missing = [];
+    for (const event of this.#events.values()) {
+      if (event.evidence.length || (inherited && event.parents.some(id => supported.has(id)))) {
+        supported.add(event.id);
+      } else missing.push(event);
+    }
+    return structuredClone(missing);
+  }
+
+  handoffStats() {
+    const pairs = new Map();
+    const rows = [];
+    for (const { from, to } of this.handoffs()) {
+      const sender = this.#events.get(from).agent;
+      const receiver = this.#events.get(to).agent;
+      if (!pairs.has(sender)) pairs.set(sender, new Map());
+      const targets = pairs.get(sender);
+      if (!targets.has(receiver)) {
+        const row = { sender, receiver, count: 0 };
+        targets.set(receiver, row);
+        rows.push(row);
+      }
+      targets.get(receiver).count++;
+    }
+    return rows;
+  }
+
+  branches(ids) {
+    if (!Array.isArray(ids) || !ids.length) throw new TypeError('Expected nonempty decision IDs');
+    const selected = new Set(ids);
+    for (const id of selected) {
+      for (const parent of this.#decision(id).parents) selected.add(parent);
+    }
+    return structuredClone([...this.#events.values()].filter(event => selected.has(event.id)));
+  }
+
   edges() {
     const edges = [];
     for (const event of this.#events.values()) {
@@ -222,12 +275,7 @@ class DecisionGraph {
   }
 
   lineage(id) {
-    if (!this.#events.has(id)) throw new RangeError('Unknown decision');
-    const visited = new Set([id]);
-    for (const key of visited) {
-      for (const parent of this.#events.get(key).parents) visited.add(parent);
-    }
-    return structuredClone([...this.#events.values()].filter(e => visited.has(e.id)));
+    return this.branches([id]);
   }
 }
 

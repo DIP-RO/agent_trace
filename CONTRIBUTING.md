@@ -1,5 +1,16 @@
 # Working on AgentTrace
 
+## Python
+
+Use Python 3.10+ in a virtual environment. Install development tools with
+`python -m pip install build twine ruff`. Run
+`PYTHONPATH=python python -m unittest discover -s python/tests` from the root.
+With Node available, this compares Python results to the JavaScript implementation.
+Run `ruff check python`, `python -m build` and `python -m twine check --strict dist/*`.
+Keep the version 1 snapshot schema and both public method spellings compatible.
+
+## Node.js
+
 Use Node.js 18 or later. There is no build step or runtime dependency.
 Run `npm test` and `npm run test:package` before opening a pull request.
 The latter installs the packed archive in a temporary directory and tests

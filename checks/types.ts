@@ -16,6 +16,10 @@ async function check(trace: AgentTrace) {
   trace.longestPath(id);
   trace.edges();
   trace.handoffs();
+  trace.sourceImpact('ref').direct.map(d => d.id);
+  trace.withoutEvidence({ inherited: true });
+  trace.handoffStats().map(row => row.count);
+  trace.diff(trace.snapshotMany([id])).added.map(d => d.id);
   // @ts-expect-error Replay must not change links.
   await trace.counterfactual(id, { parents: [] });
   return { decision, result };

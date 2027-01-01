@@ -6,6 +6,7 @@ const explain = require('./views/explain');
 const mermaid = require('./views/mermaid');
 const replay = require('./replay');
 const assert = require('node:assert/strict');
+const { isDeepStrictEqual } = require('node:util');
 const { performance } = require('node:perf_hooks');
 
 class AgentTrace {
@@ -126,6 +127,31 @@ class AgentTrace {
   edges() { return this.#graph.edges(); }
   handoffs() { return this.#graph.handoffs(); }
   longestPath(id) { return this.#graph.longestPath(id); }
+  sourceImpact(source) { return this.#graph.sourceImpact(source); }
+  withoutEvidence(options) { return this.#graph.withoutEvidence(options); }
+  handoffStats() { return this.#graph.handoffStats(); }
+
+  snapshotMany(ids) {
+    return { version: 1, traceId: this.#id, decisions: this.#graph.branches(ids) };
+  }
+
+  diff(snapshot) {
+    const baseline = AgentTrace.fromJSON(snapshot);
+    if (baseline.traceId !== this.#id) throw new RangeError('Different trace ID');
+    const added = [];
+    const removed = [];
+    const changed = [];
+    for (const [id, after] of this.#events) {
+      const before = baseline.#events.get(id);
+      if (!before) added.push(after);
+      else if (!isDeepStrictEqual(before, after)) changed.push({ before, after });
+    }
+    for (const [id, before] of baseline.#events) {
+      if (!this.#events.has(id)) removed.push(before);
+    }
+    return structuredClone({ added, removed, changed });
+  }
+
   impact(id) { return this.#graph.impact(id); }
   reviewQueue(options) { return this.#graph.reviewQueue(options); }
   bySource(source) { return this.#graph.bySource(source); }

@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.6.0
+
+- Add the native Python companion, `dipropaul-agenttrace`, with shared JSON snapshots.
+
+- Trace direct and indirect source dependencies and identify decisions missing evidence.
+- Count directed handoffs between agents.
+- Save several branches together and compare a checkpoint against the current trace.
+
 ## 1.5.0
 
 - Inspect direct links, cross-agent handoffs, longest dependency paths and downstream impact.

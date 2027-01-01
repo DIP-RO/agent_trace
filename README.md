@@ -9,6 +9,11 @@ Trace a decision back through the agents that influenced it. AgentTrace records 
 
 ## Install
 
+**Python 3.10+:** [Python installation and examples](https://github.com/DIP-RO/agent_trace/tree/main/python).
+The Python and Node.js libraries share the same version 1 JSON snapshot format.
+
+**Node.js:**
+
 ```sh
 npm i @dipropaul/agenttrace
 ```
@@ -39,6 +44,34 @@ console.log(trace.explain(route));
   Confidence: 0.94
   Alternative: Standard shipping
 ```
+
+## Audit evidence and compare checkpoints (1.6)
+
+If a stock report turns out to be stale, find which decisions cite it and
+which later decisions relied on those citations. Continuing the example above:
+
+```js
+const affected = trace.sourceImpact('Stock report 17');
+console.log(affected.direct.map(d => d.agent));   // ['Inventory']
+console.log(affected.indirect.map(d => d.agent)); // ['Routing']
+const checkpoint = trace.snapshotMany([stock, route]);
+trace.follow(route, { agent: 'Dispatch', choice: 'Pause', reason: 'Recheck stock' });
+console.log(trace.diff(checkpoint).added.map(d => d.agent)); // ['Dispatch']
+```
+
+- `sourceImpact(source)` matches exact stored evidence strings. Direct citations
+  take precedence over indirect dependencies. Each decision appears once.
+- `withoutEvidence()` lists decisions with no direct evidence. Pass
+  `{ inherited: true }` to exclude decisions with evidence on any ancestor.
+  Evidence presence does not establish accuracy.
+- `handoffStats()` counts cross-agent links by sender and receiver, in first-seen
+  order. A merge can contribute multiple links.
+- `snapshotMany(ids)` exports the selected decisions and all their ancestors in
+  recording order. Supply at least one known ID. Restore with `AgentTrace.fromJSON`.
+- `diff(baseline)` compares a version 1 snapshot with the current trace by ID.
+  It returns detached `added`, `removed` and `changed` (before/after) records.
+  Trace IDs must match. A partial baseline counts omitted decisions as additions.
+  Baseline text is returned as supplied; redact sensitive data before comparison.
 
 ## Debug a workflow (1.5)
 

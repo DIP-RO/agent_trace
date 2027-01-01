@@ -41,7 +41,17 @@ export interface SourceDocument {
 }
 export interface DecisionEdge { from: string; to: string }
 export interface ImpactReport { count: number; agents: string[]; leafIds: string[] }
+export interface TraceDiff {
+  added: Decision[];
+  removed: Decision[];
+  changed: Array<{ before: Decision; after: Decision }>;
+}
 export class AgentTrace {
+  sourceImpact(source: string): { direct: Decision[]; indirect: Decision[] };
+  withoutEvidence(options?: { inherited?: boolean }): Decision[];
+  handoffStats(): Array<{ sender: string; receiver: string; count: number }>;
+  snapshotMany(ids: readonly string[]): TraceSnapshot;
+  diff(snapshot: TraceSnapshot): TraceDiff;
   edges(): DecisionEdge[];
   handoffs(): DecisionEdge[];
   longestPath(id: string): Decision[];
