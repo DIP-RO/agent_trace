@@ -4,7 +4,7 @@ Use Node.js 18 or later. There is no build step or runtime dependency.
 Run `npm test` and `npm run test:package` before opening a pull request.
 The latter installs the packed archive in a temporary directory and tests
 both import styles offline. With TypeScript installed, run
-`tsc --strict --noEmit index.d.ts`.
+`tsc --strict --noEmit --module nodenext checks/types.ts`.
 
 ## Architecture
 

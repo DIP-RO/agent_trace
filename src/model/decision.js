@@ -34,4 +34,4 @@ function prepare(events, clean, { agent, choice, reason, parents = [], alternati
   };
 }
 
-module.exports = { required, prepare };
+module.exports = { required, list, prepare };

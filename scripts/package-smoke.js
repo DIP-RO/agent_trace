@@ -7,7 +7,9 @@ const { join } = require('node:path');
 
 const cwd = mkdtempSync(join(tmpdir(), 'agenttrace-'));
 const npm = (...args) => execFileSync(process.execPath, [process.env.npm_execpath, ...args],
-  { encoding: 'utf8', cwd });
+  // The outer publish may be a dry run. This temporary offline fixture still
+  // needs an actual tarball and installation; never change the parent process.
+  { encoding: 'utf8', cwd, env: { ...process.env, npm_config_dry_run: 'false' } });
 
 try {
   const archive = npm('pack', join(__dirname, '..'), '--silent').trim();
@@ -21,6 +23,9 @@ try {
     const trace = new AgentTrace();
     const id = trace.record({ agent: 'test', choice: 'ship', reason: 'verified' });
     assert.equal(trace.depth(id), 0);
+    const scenario = await trace.counterfactual(id, { choice: 'hold' });
+    AgentTrace.fromJSON(scenario.snapshot).assertDecision(id, { choice: 'hold' });
+    trace.assertDecision(id, { choice: 'ship' });
     assert.match(trace.explain(id), /verified/);
   `], { cwd, stdio: 'inherit' });
 } finally {

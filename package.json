@@ -1,17 +1,40 @@
 {
   "name": "@dipropaul/agenttrace",
-  "version": "1.3.0",
-  "repository": { "type": "git", "url": "git+https://github.com/DIP-RO/agent_trace.git" },
+  "version": "1.4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DIP-RO/agent_trace.git"
+  },
   "bugs": "https://github.com/DIP-RO/agent_trace/issues",
   "homepage": "https://github.com/DIP-RO/agent_trace#readme",
-  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
-  "description": "Explainable decision tracing for multi-agent systems",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "Zero-dependency decision tracing, selective replay and counterfactual testing for AI agents",
   "keywords": [
+    "ai-agents",
+    "agentic-ai",
     "multi-agent",
-    "observability",
-    "explainability",
-    "ai",
-    "tracing"
+    "agent-tracing",
+    "agent-debugging",
+    "agent-observability",
+    "decision-tracing",
+    "decision-provenance",
+    "counterfactual-analysis",
+    "selective-replay",
+    "agent-testing",
+    "llm",
+    "llm-observability",
+    "rag",
+    "langchain",
+    "langgraph",
+    "ai-reliability",
+    "explainable-ai",
+    "trustworthy-ai",
+    "workflow-debugging",
+    "typescript",
+    "zero-dependency"
   ],
   "license": "MIT",
   "main": "./index.js",
@@ -26,7 +49,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "test:package": "node scripts/test-package.js",
-    "prepublishOnly": "npm test"
+    "test:package": "node scripts/package-smoke.js",
+    "prepublishOnly": "npm test && npm run test:package"
   }
 }

@@ -25,7 +25,30 @@ export interface AgentStats {
   scored: number;
   averageConfidence: number | null;
 }
+export type DecisionPatch = Partial<Pick<DecisionInput,
+  'choice' | 'reason' | 'confidence' | 'evidence' | 'alternatives'>>;
+export type ReplayHandler = (event: Decision, parents: Decision[]) =>
+  DecisionPatch | void | PromiseLike<DecisionPatch | void>;
+export interface ReplayResult {
+  snapshot: TraceSnapshot;
+  visited: string[];
+  changes: Array<{ before: Decision; after: Decision }>;
+}
+export interface SourceDocument {
+  id?: string;
+  metadata?: { source?: string; [key: string]: unknown };
+  pageContent?: string;
+}
 export class AgentTrace {
+  replay(start: string, handler: ReplayHandler, options?: { to?: string }): Promise<ReplayResult>;
+  counterfactual(start: string, patch: DecisionPatch, recompute?: ReplayHandler,
+    options?: { to?: string }): Promise<ReplayResult>;
+  provenance(id: string): Array<{ decisionId: string; agent: string; source: string }>;
+  recordRetrieval(input: Omit<DecisionInput, 'evidence'>, documents: readonly SourceDocument[]): string;
+  assertDecision(id: string, expected: Partial<Decision>): Decision;
+  invoke<I, O, C = unknown>(input: DecisionInput,
+    runnable: { invoke(value: I, config?: C): O }, value: I, config?: C):
+    Promise<{ id: string; result: Awaited<O>; durationMs: number }>;
   parents(id: string): Decision[];
   siblings(id: string): Decision[];
   commonAncestors(left: string, right: string): Decision[];

@@ -3,6 +3,9 @@ const { randomUUID } = require('node:crypto');
 const { required, prepare } = require('./model/decision');
 const DecisionGraph = require('./queries/decision-graph');
 const explain = require('./views/explain');
+const replay = require('./replay');
+const assert = require('node:assert/strict');
+const { performance } = require('node:perf_hooks');
 
 class AgentTrace {
   #events = new Map();
@@ -65,6 +68,52 @@ class AgentTrace {
     if (typeof task !== 'function') throw new TypeError('Expected a task function');
     const id = this.record(input);
     return { id, result: await task(id) };
+  }
+
+  replay(start, handler, options) {
+    return replay(this.toJSON(), start, handler, this.#redact, options);
+  }
+
+  async counterfactual(start, patch, recompute, options) {
+    if (!patch || !Object.keys(patch).length) throw new TypeError('Expected a nonempty patch');
+    if (recompute !== undefined && typeof recompute !== 'function') {
+      throw new TypeError('Expected a recompute function');
+    }
+    return this.replay(start, (event, parents) =>
+      event.id === start ? patch : recompute?.(event, parents), options);
+  }
+
+  provenance(id) {
+    return this.lineage(id).flatMap(({ id: decisionId, agent, evidence }) =>
+      evidence.map(source => ({ decisionId, agent, source })));
+  }
+
+  recordRetrieval(input, documents) {
+    if (!Array.isArray(documents)) throw new TypeError('Expected a document array');
+    const sources = Array.from(documents, doc =>
+      required(doc?.metadata?.source ?? doc?.id, 'document source or id'));
+    return this.record({ ...input, evidence: sources });
+  }
+
+  assertDecision(id, expected) {
+    const event = this.get(id);
+    assert.ok(event, 'Unknown decision');
+    if (!expected || typeof expected !== 'object' || !Object.keys(expected).length) {
+      throw new TypeError('Expected at least one decision field');
+    }
+    for (const [key, value] of Object.entries(expected)) {
+      assert.ok(Object.hasOwn(event, key), 'Missing decision field: ' + key);
+      assert.deepStrictEqual(event[key], value, 'Decision mismatch: ' + key);
+    }
+    return event;
+  }
+
+  async invoke(input, runnable, value, config) {
+    if (typeof runnable?.invoke !== 'function') throw new TypeError('Expected an invoke method');
+    const id = this.record(input);
+    const start = performance.now();
+    const result = await runnable.invoke(value, config);
+    return { id, result, durationMs: performance.now() - start };
   }
 
   #insert(input, id, timestamp) {

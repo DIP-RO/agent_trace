@@ -1,0 +1,15 @@
+import { AgentTrace, type ReplayResult, type Decision } from '..';
+
+async function check(trace: AgentTrace) {
+  const input = { agent: 'reader', choice: 'review', reason: 'test' };
+  const id = trace.recordRetrieval(input, [{ metadata: { source: 'ref' } }]);
+  const scenario: ReplayResult = await trace.counterfactual(id, { confidence: 0 },
+    async (event, parents) => ({ choice: parents[0]?.choice ?? event.choice }));
+  const restored = AgentTrace.fromJSON(scenario.snapshot);
+  const decision: Decision = restored.assertDecision(id, { confidence: 0 });
+  const run = await restored.invoke(input, { async invoke(n: number) { return String(n); } }, 1);
+  const result: string = run.result;
+  // @ts-expect-error Replay must not change links.
+  await trace.counterfactual(id, { parents: [] });
+  return { decision, result };
+}

@@ -1,5 +1,13 @@
 # Release notes
 
+## 1.4.0
+
+- Selectively replay a branch or all paths to a target. Compare counterfactual
+  decisions without overwriting the recorded version 1 trace.
+- Add retrieval source tracking, evidence provenance, decision assertions and
+  timed invocation for compatible LangChain and LangGraph runnables.
+- Update npm discovery keywords. No runtime dependencies or snapshot migration.
+
 ## 1.3.0
 
 - Inspect direct parents, siblings, common ancestors, dependency depth and levels.

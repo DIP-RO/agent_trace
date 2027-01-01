@@ -33,6 +33,80 @@ console.log(trace.explain(route));
   Alternative: Standard shipping
 ```
 
+## Replay a decision without changing the original (1.4)
+
+This standalone example uses a deterministic rule instead of a live model.
+It changes one decision and reruns only the steps on the way to the target.
+
+```js
+import { AgentTrace } from '@dipropaul/agenttrace';
+
+const trace = new AgentTrace();
+const source = trace.recordRetrieval({
+  agent: 'Search', choice: 'outdated', reason: 'Old revision'
+}, [{ metadata: { source: 'policy-v1' } }]);
+const answer = trace.follow(source, {
+  agent: 'Writer', choice: 'abstain', reason: 'Stale evidence'
+});
+const scenario = await trace.counterfactual(
+  source,
+  { choice: 'current', reason: 'New revision', evidence: ['policy-v2'] },
+  (decision, [parent]) => parent.choice === 'current'
+    ? { choice: 'answer', reason: 'Current evidence' } : undefined,
+  { to: answer }
+);
+const variant = AgentTrace.fromJSON(scenario.snapshot);
+trace.assertDecision(answer, { choice: 'abstain' });
+variant.assertDecision(answer, { choice: 'answer' });
+console.log(variant.provenance(answer)[0].source); // policy-v2
+console.log(scenario.changes.length); // 2
+```
+
+### Replay and testing API
+
+- `await trace.replay(start, handler, { to }?)` calls a sync or async handler
+  once per selected decision, starting at `start`, in insertion order. By default
+  this includes all descendants. A reachable `to` limits it to all paths between
+  the endpoints. The handler receives detached copies of the original decision
+  and its current parents in declared order, including unchanged outside parents.
+- Return a patch to replace choice, reason, evidence, alternatives or confidence.
+  Return nothing to retain the decision. IDs, timestamps, agents and links are
+  fixed. New text passes through the trace redactor. An invalid patch or rejected
+  handler rejects the replay. External actions by a handler cannot be undone.
+- `await trace.counterfactual(start, patch, recompute?, options?)` applies the
+  initial patch and calls the optional handler only for selected descendants.
+  Without a handler, downstream decisions stay unchanged. The library does not
+  infer alternate outcomes or automatically rerun model calls.
+- Both return `{ snapshot, visited, changes }`: a full detached version 1 trace,
+  ordered visited IDs and changed `{ before, after }` pairs. Unselected branches
+  retain recorded outcomes, even if their inputs changed. Use full downstream
+  replay when testing the impact on every branch.
+- `trace.assertDecision(id, expected)` deep-compares each supplied field, returning
+  the detached decision or throwing an assertion error. Supply at least one field.
+- `trace.recordRetrieval(input, documents)` builds evidence from each document's
+  nonblank string `metadata.source` or, when absent, its string `id`. Document
+  bodies are not copied. Supply an input without evidence. `trace.provenance(id)`
+  returns all recorded evidence in lineage order as `{ decisionId, agent, source }`.
+  These are supplied references, not independent verification of factual accuracy.
+
+### LangChain, LangGraph and LLM calls
+
+Use any object with an `invoke(value, config)` method, including a LangChain
+runnable or a compiled LangGraph. Bring your own configured model or graph:
+
+```js
+const { id, result, durationMs } = await trace.invoke(
+  { agent: 'Writer', choice: 'Draft', reason: 'Evidence reviewed' },
+  runnable, prompt, { tags: ['draft'] }
+);
+```
+
+The call records the decision first and returns elapsed milliseconds on success.
+Failures propagate unchanged and leave the attempted decision in the trace.
+Prompts, outputs, configuration, timing and errors are not persisted automatically.
+The runnable may send data over the network. Use one wrapper per node if you
+need individual node decisions; wrapping a graph records one invocation.
+
 ## Workflow helpers (1.3)
 
 This standalone ESM example records two parallel checks and passes their IDs
