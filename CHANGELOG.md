@@ -1,5 +1,11 @@
 # Release notes
 
+## Python 1.7.0
+
+- Save and restore JSON snapshots, fork selected branches, and combine query filters.
+- Audit evidence and confidence in tests or CI, and rank directly cited sources.
+- Inspect traces with the agenttrace CLI and export CSV, JSON Lines or Mermaid.
+
 ## 1.6.0
 
 - Add the native Python companion, `dipropaul-agenttrace`, with shared JSON snapshots.
@@ -33,7 +39,7 @@
   and pass decision IDs into synchronous or asynchronous work.
 - Inspect roots, leaves, immediate children, latest decisions and shortest paths.
 - Export a single branch with all required ancestors for a handoff.
-- See [workflow helpers](README.md#workflow-helpers-13) for all ten methods.
+- See [workflow helpers](js/README.md#workflow-helpers-13) for all ten methods.
   No new dependencies or snapshot format changes.
 
 ## 1.2.0
@@ -42,7 +48,7 @@ This is an update to `@dipropaul/agenttrace`. No package or import changes are r
 
 - Resume saved version 1 traces with preserved decision IDs and timestamps.
 - Filter by agent and inclusive confidence cutoff; count roots, merges and leaves.
-- Keep the 1.1 API and extend the TypeScript declarations. See [upgrading](README.md#upgrading-from-11).
+- Keep the 1.1 API and extend the TypeScript declarations. See [upgrading](js/README.md#upgrading-from-11).
 
 ## Design and verification
 

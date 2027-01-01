@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from dipropaul_agenttrace import AgentTrace
 
-ROOT = Path(__file__).resolve().parents[2]
+JS_ROOT = Path(__file__).resolve().parents[2] / "js"
 INPUT = {"agent": "A", "choice": "read", "reason": "policy"}
 
 
@@ -103,7 +103,8 @@ class TraceTest(unittest.IsolatedAsyncioTestCase):
             await self.t.run(INPUT, lambda key: 1 / 0)
 
     @unittest.skipUnless(
-        which("node") and (ROOT / "index.js").exists(), "Requires repository and Node"
+        which("node") and (JS_ROOT / "index.js").exists(),
+        "Requires repository and Node",
     )
     def test_node_parity(self):
         a, b, c, d = self.a, self.b, self.c, self.d
@@ -152,7 +153,7 @@ class TraceTest(unittest.IsolatedAsyncioTestCase):
         response = json.loads(
             subprocess.check_output(
                 ["node", "-e", js],
-                cwd=ROOT,
+                cwd=JS_ROOT,
                 input=json.dumps({"state": self.t.to_json(), "calls": calls}),
                 text=True,
             )

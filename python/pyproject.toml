@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dipropaul-agenttrace"
+version = "1.7.0"
+description = "Decision tracing, evidence auditing and selective replay for multi-agent workflows"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "AgentTrace contributors"}]
+keywords = ["ai-agents", "multi-agent", "tracing", "observability", "rag", "selective-replay", "decision-provenance", "langchain", "langgraph", "agent-testing"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.scripts]
+agenttrace = "dipropaul_agenttrace.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/DIP-RO/agent_trace/tree/main/python"
+Changelog = "https://github.com/DIP-RO/agent_trace/blob/main/CHANGELOG.md"
+Repository = "https://github.com/DIP-RO/agent_trace"
+Issues = "https://github.com/DIP-RO/agent_trace/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dipropaul_agenttrace"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/dipropaul_agenttrace", "/tests", "/README.md", "/LICENSE", "/pyproject.toml"]

@@ -3,7 +3,8 @@
   "version": "1.6.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/DIP-RO/agent_trace.git"
+    "url": "git+https://github.com/DIP-RO/agent_trace.git",
+    "directory": "js"
   },
   "bugs": "https://github.com/DIP-RO/agent_trace/issues",
   "homepage": "https://github.com/DIP-RO/agent_trace#readme",

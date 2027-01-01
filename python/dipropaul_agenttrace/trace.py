@@ -5,6 +5,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from .graph import Graph, options, score, text
+from .reports import Reports
 
 
 async def _resolve(value):
@@ -25,7 +26,7 @@ def _field(doc, name):
     return doc.get(name) if isinstance(doc, dict) else getattr(doc, name, None)
 
 
-class AgentTrace(Graph):
+class AgentTrace(Graph, Reports):
     """One in-memory workflow. Returned records are detached copies."""
 
     def __init__(self, opts=None, *, trace_id=None, redact=None):
@@ -179,6 +180,8 @@ class AgentTrace(Graph):
             redact=options(opts, {}).get("redact", redact),
         )
         for item in _array(snapshot.get("decisions")):
+            if not isinstance(item, dict):
+                raise TypeError("Expected a decision object")
             key = text(item.get("id"))
             if key in trace._events:
                 raise ValueError("Duplicate ID")
